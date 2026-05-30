@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<!--
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ -->
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Mantu | Portfolio & Hardware/Software Engineer</title>
+        <link rel="icon" type="image/png" href="./assets/favicon.png">
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <style>
+            :root {
+                /* Original Sim styling variables */
+                --bg-color: #eee8d5;          /* Solarized Base2 (L*=92) */
+                --panel-bg: rgba(238, 232, 213, 0.88);
+                --text-color: #586e75;       /* Solarized Base01 */
+                --text-bright: #073642;      /* Solarized Base02 */
+                --accent-color: #073642;     /* Solarized Base02 for accents */
+                --accent-hover: #002b36;     /* Solarized Base03 */
+                --border-color: rgba(7, 54, 66, 0.15);
+                --btn-bg: rgba(7, 54, 66, 0.08);
+                --btn-hover-bg: rgba(7, 54, 66, 0.18);
+                --input-bg: rgba(238, 232, 213, 0.7);
+                --input-hover-bg: rgba(253, 246, 227, 1.0);
+                --slider-thumb: #073642;
+                --slider-thumb-hover: #002b36;
+                /* Portfolio Base Colors */
+                --base03:  #002b36;
+                --base02:  #073642;
+                --base01:  #586e75;
+                --base00:  #657b83;
+                --base0:   #839496;
+                --base1:   #93a1a1;
+                --base2:   #eee8d5;
+                --base3:   #fdf6e3;
+                --yellow:  #b58900;
+                --orange:  #cb4b16;
+                --red:     #dc322f;
+                --magenta: #d33682;
+                --violet:  #6c71c4;
+                --blue:    #268bd2;
+                --cyan:    #2aa198;
+                --green:   #859900;
+                --mono: "JetBrains Mono", ui-monospace, monospace;
+            }
+            
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            html, body {
+                color: var(--text-color);
+                font-family: var(--mono);
+                font-size: 14px;
+                line-height: 1.65;
+                height: 100%;
+                overflow: hidden;
+            }
+            #webgpuCanvas {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                z-index: -1;
+                display: block;
+                filter: invert(1);
+            }
+            label { font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-color); margin: 0; display: block; }
+            select { background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 10px; outline: none; cursor: pointer; transition: all 0.2s ease; font-family: inherit; font-size: 13px; }
+            select:hover { border-color: var(--accent-color); background: var(--input-hover-bg); }
+            .control-row span { font-family: monospace; font-size: 12px; font-weight: 600; color: var(--accent-color); min-width: 40px; text-align: right; display: inline-block; }
+            .control-row { display: flex; align-items: center; gap: 10px; width: 100%; }
+            .control-row input[type="range"] { flex: 1; min-width: 0; }
+            
+            /* Custom styled range slider matching Mellow theme */
+            input[type="range"] {
+                -webkit-appearance: none;
+                appearance: none;
+                background: var(--input-bg);
+                height: 6px;
+                border-radius: 3px;
+                outline: none;
+                padding: 0;
+                cursor: pointer;
+                transition: background 0.2s ease;
+                border: 1px solid var(--border-color);
+            }
+            input[type="range"]:hover {
+                background: var(--input-hover-bg);
+                border-color: var(--accent-color);
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                background: var(--slider-thumb);
+                cursor: pointer;
+                transition: transform 0.1s ease, background 0.15s ease;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            }
+            input[type="range"]::-webkit-slider-thumb:hover {
+                background: var(--slider-thumb-hover);
+                transform: scale(1.15);
+            }
+            input[type="range"]::-moz-range-thumb {
+                width: 14px;
+                height: 14px;
+                border: none;
+                border-radius: 50%;
+                background: var(--slider-thumb);
+                cursor: pointer;
+                transition: transform 0.1s ease, background 0.15s ease;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            }
+            input[type="range"]::-moz-range-thumb:hover {
+                background: var(--slider-thumb-hover);
+                transform: scale(1.15);
+            }
+            /* ========== Scroll container ========== */
+            .deck {
+                position: relative;
+                z-index: 1;
+                height: 100vh;
+                overflow-y: scroll;
+                scroll-behavior: smooth;
+            }
+            /* hide scrollbar but keep functionality */
+            .deck::-webkit-scrollbar { width: 0; background: transparent; }
+            .deck { scrollbar-width: none; }
+            /* ========== Each "page" ========== */
+            .page {
+                position: relative;
+                width: 100vw;
+                height: 100vh;
+                padding: 6vh 6vw;
+                display: grid;
+            }
+            /* The content container — sits in one triangular corner per page. */
+            .quad {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+                /* readability boost over sim */
+                text-shadow: 0 0 6px var(--base3), 0 0 12px var(--base3);
+            }
+            /* Triangular footprint variants */
+            .quad-bl { /* bottom-left triangle */
+                grid-row: 2; grid-column: 1;
+                align-self: end;
+                justify-self: start;
+                max-width: 52vw;
+            }
+            .quad-tl { /* top-left triangle */
+                grid-row: 1; grid-column: 1;
+                align-self: start;
+                justify-self: start;
+                max-width: 52vw;
+            }
+            .quad-tr { /* top-right triangle */
+                grid-row: 1; grid-column: 2;
+                align-self: start;
+                justify-self: end;
+                max-width: 52vw;
+                text-align: right;
+            }
+            .quad-br { /* bottom-right triangle */
+                grid-row: 2; grid-column: 2;
+                align-self: end;
+                justify-self: end;
+                max-width: 52vw;
+                text-align: right;
+            }
+            /* Different diagonal SLOPES */
+            .page.slope-a { grid-template-columns: 55% 45%; grid-template-rows: 50% 50%; }
+            .page.slope-b { grid-template-columns: 50% 50%; grid-template-rows: 60% 40%; }
+            .page.slope-c { grid-template-columns: 45% 55%; grid-template-rows: 45% 55%; }
+            .page.slope-d { grid-template-columns: 60% 40%; grid-template-rows: 55% 45%; }
+            .page.slope-e { grid-template-columns: 40% 60%; grid-template-rows: 40% 60%; }
+            .page.slope-f { grid-template-columns: 50% 50%; grid-template-rows: 50% 50%; }
+            /* ========== Typography & content blocks ========== */
+            h1, h2, h3 { font-weight: 600; color: var(--base02); }
+            .eyebrow {
+                font-size: 12px;
+                color: var(--base00);
+                letter-spacing: 1px;
+                margin-bottom: 8px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+            .eyebrow .num { color: var(--orange); }
+            h1.title {
+                font-size: clamp(32px, 5vw, 56px);
+                line-height: 1.05;
+                letter-spacing: -1px;
+                color: var(--base02);
+                margin: 6px 0 12px;
+            }
+            h1.title .accent { color: var(--magenta); }
+            h1.title .accent-2 { color: var(--cyan); }
+            h2.heading {
+                font-size: clamp(24px, 3.2vw, 38px);
+                line-height: 1.1;
+                color: var(--base02);
+                margin-bottom: 14px;
+                letter-spacing: -0.5px;
+            }
+            p.lead {
+                font-size: clamp(13px, 1.05vw, 16px);
+                color: var(--base01);
+                max-width: 60ch;
+            }
+            .quad-tr p.lead, .quad-br p.lead { margin-left: auto; }
+            .mut { color: var(--base00); }
+            .red { color: var(--red); }
+            .green { color: var(--green); }
+            .yellow { color: var(--yellow); }
+            .blue { color: var(--blue); }
+            .magenta { color: var(--magenta); }
+            .cyan { color: var(--cyan); }
+            .violet { color: var(--violet); }
+            .orange { color: var(--orange); }
+            /* Prompt line */
+            .prompt-line {
+                font-size: 12px;
+                color: var(--base00);
+                margin-bottom: 4px;
+            }
+            .prompt-line .u { color: var(--green); }
+            .prompt-line .h { color: var(--cyan); }
+            .prompt-line .p { color: var(--blue); }
+            .prompt-line .s { color: var(--base00); }
+            /* ASCII art */
+            pre.ascii {
+                font-family: var(--mono);
+                font-size: clamp(8px, 0.85vw, 12px);
+                line-height: 1.1;
+                white-space: pre;
+                color: var(--orange);
+                margin: 0;
+            }
+            pre.ascii.cyan { color: var(--cyan); }
+            pre.ascii.violet { color: var(--violet); }
+            pre.ascii.green { color: var(--green); }
+            pre.ascii.magenta { color: var(--magenta); }
+            pre.ascii.yellow { color: var(--yellow); }
+            pre.ascii.blue { color: var(--blue); }
+            /* Project items */
+            .project {
+                display: flex; flex-direction: column; gap: 4px;
+                padding: 10px 0;
+                border-top: 1px dashed var(--base1);
+            }
+            .project:first-child { border-top: none; padding-top: 0; }
+            .project .row { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+            .quad-tr .project, .quad-br .project { align-items: flex-end; }
+            .quad-tr .project .row, .quad-br .project .row { justify-content: flex-end; }
+            .project .name { color: var(--base02); font-weight: 600; font-size: 16px; }
+            .project .tags { font-size: 11px; color: var(--base00); }
+            .project .tags span { color: var(--cyan); margin-right: 6px; }
+            .project .desc { font-size: 13px; color: var(--base01); max-width: 56ch; }
+            /* Skills cloud */
+            .cloud {
+                display: flex; flex-wrap: wrap; gap: 8px 12px;
+                max-width: 50vw;
+            }
+            .quad-tr .cloud, .quad-br .cloud { justify-content: flex-end; margin-left: auto; }
+            .chip {
+                font-size: 13px;
+                padding: 4px 12px;
+                border: 1px solid var(--base01);
+                border-radius: 999px;
+                color: var(--base01);
+                background: rgba(253,246,227,0.6);
+                backdrop-filter: blur(2px);
+                transition: all 0.2s ease;
+            }
+            .chip:hover { color: var(--blue); border-color: var(--blue); }
+            .chip.l { color: var(--blue); border-color: rgba(38,139,210,0.4); }
+            .chip.t { color: var(--cyan); border-color: rgba(42,161,152,0.4); }
+            .chip.f { color: var(--magenta); border-color: rgba(211,54,130,0.4); }
+            .chip.r { color: var(--orange); border-color: rgba(203,75,22,0.4); }
+            /* Links */
+            a {
+                color: var(--blue);
+                text-decoration: none;
+                border-bottom: 1px dashed currentColor;
+                padding-bottom: 1px;
+            }
+            a:hover { color: var(--cyan); }
+            .links {
+                display: flex; gap: 18px; flex-wrap: wrap;
+                font-size: 15px;
+            }
+            .quad-tr .links, .quad-br .links { justify-content: flex-end; }
+            /* Page meta indicator */
+            .page-marker {
+                position: absolute;
+                font-size: 11px;
+                color: var(--base00);
+                letter-spacing: 1px;
+                z-index: 2;
+                text-shadow: 0 0 6px var(--base3);
+            }
+            .marker-tr { top: 24px; right: 28px; }
+            .marker-br { bottom: 24px; right: 28px; }
+            .marker-bl { bottom: 24px; left: 28px; }
+            .marker-tl { top: 24px; left: 28px; }
+            .page-marker .k { color: var(--orange); }
+            .page-marker .s { color: var(--base01); }
+            /* ========== Top status bar ========== */
+            .topbar {
+                position: fixed;
+                top: 0; left: 0; right: 0;
+                z-index: 10;
+                padding: 10px 24px;
+                display: flex; justify-content: space-between; align-items: center;
+                font-size: 11px;
+                color: var(--base00);
+                background: linear-gradient(to bottom, var(--base3) 0%, var(--base3-alpha, rgba(253,246,227,0.6)) 70%, transparent 100%);
+                pointer-events: none;
+            }
+            .topbar .left { display: flex; align-items: center; gap: 10px; }
+            .topbar .right { font-family: var(--mono); }
+            /* ========== Bottom status bar ========== */
+            .bottombar {
+                position: fixed;
+                bottom: 0; left: 0; right: 0;
+                z-index: 10;
+                padding: 16px 24px;
+                display: flex; justify-content: space-between; align-items: center;
+                font-size: 11px;
+                color: var(--base00);
+                background: transparent;
+                text-shadow: 0 1px 3px var(--base3);
+                pointer-events: none;
+            }
+            .bottombar .left b { color: var(--green); font-weight: 500; }
+            .bottombar .right b { color: var(--blue); font-weight: 500; }
+            .bottombar .page-track {
+                display: flex; align-items: center; gap: 14px;
+                pointer-events: all;
+            }
+            .bottombar .page-track .pg-label {
+                color: var(--base00);
+                min-width: 110px;
+                transition: color 0.2s;
+            }
+            .bottombar .page-track .pg-label b { color: var(--orange); font-weight: 600; }
+            .bottombar .dots {
+                display: flex; align-items: center; gap: 10px;
+            }
+            .bottombar .dots button {
+                appearance: none; background: none; border: none; padding: 4px;
+                cursor: pointer;
+                display: flex; align-items: center; justify-content: center;
+            }
+            .bottombar .dots button .pip {
+                display: block;
+                width: 18px; height: 1px;
+                background: var(--base1);
+                transition: all 0.2s ease;
+            }
+            .bottombar .dots button:hover .pip { background: var(--base00); width: 22px; }
+            .bottombar .dots button.active .pip { background: var(--magenta); width: 28px; height: 2px; }
+            /* ========== Mobile fallback ========== */
+            @media (max-width: 900px) {
+                .page {
+                    padding: 80px 24px 80px;
+                    grid-template-columns: 1fr !important;
+                    grid-template-rows: auto !important;
+                }
+                .quad { max-width: 100% !important; text-align: left !important; align-self: center; justify-self: stretch; }
+                .quad-tr .links, .quad-br .links, .quad-tr .cloud, .quad-br .cloud, .quad-tr p.lead, .quad-br p.lead { justify-content: flex-start; margin-left: 0; }
+                .quad-tr .project .row, .quad-br .project .row { justify-content: flex-start; }
+            }
+            @keyframes pulse {
+                0% { box-shadow: 0 0 0 0 rgba(42, 161, 152, 0.7); }
+                70% { box-shadow: 0 0 0 6px rgba(42, 161, 152, 0); }
+                100% { box-shadow: 0 0 0 0 rgba(42, 161, 152, 0); }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Collapsible Controls Container (Now on the top right) -->
+        <div id="controlPanel" style="position: absolute; top: 15px; right: 15px; z-index: 10; backdrop-filter: blur(16px); background: var(--panel-bg); color: var(--text-color); padding: 20px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.6); width: 340px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: auto;">
+            <div style="font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px; color: var(--accent-color); display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.8;"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    Simulation Controls
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button id="collapseToggle" style="background: none; border: none; color: var(--accent-color); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px; border-radius: 6px; transition: all 0.2s ease; outline: none;" onmouseover="this.style.background='var(--btn-hover-bg)'" onmouseout="this.style.background='none'" title="Collapse Panel">
+                        <svg id="collapseIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="18 15 12 9 6 15"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="controlsBody" style="display: grid; grid-template-columns: auto 1fr; gap: 14px 16px; align-items: center; width: 100%;">
+                <label for="particleCount">Particles</label>
+                <select id="particleCount" style="width: 100%;">
+                    <option value="25000" selected>25,000</option>
+                    <option value="50000">50,000</option>
+                    <option value="100000">100,000</option>
+                    <option value="250000">250,000</option>
+                    <option value="500000">500,000</option>
+                </select>
+                <label for="animSpeed">Speed</label>
+                <div class="control-row">
+                    <input type="range" id="animSpeed" min="0" max="3" step="0.1" value="1.3">
+                    <span id="speedVal">1.3x</span>
+                </div>
+                <label for="particleSize">Size</label>
+                <div class="control-row">
+                    <input type="range" id="particleSize" min="0.5" max="10.0" step="0.1" value="10.0">
+                    <span id="sizeVal">10.0</span>
+                </div>
+                <label for="starSoftness">Softness</label>
+                <div class="control-row">
+                    <input type="range" id="starSoftness" min="0.0" max="1.0" step="0.05" value="0.15">
+                    <span id="softnessVal">0.15</span>
+                </div>
+                <label for="presetType">Preset</label>
+                <select id="presetType" style="width: 100%;">
+                    <option value="0" selected>3D Grid (Scatter)</option>
+                    <option value="1">Ring / Cartwheel Galaxy</option>
+                    <option value="2">Fractal Terrain</option>
+                </select>
+                <label for="morphTime">Morph</label>
+                <div class="control-row">
+                    <input type="range" id="morphTime" min="0.1" max="10.0" step="0.1" value="1.0">
+                    <span id="morphTimeVal">1.0s</span>
+                </div>
+                <label for="camMorphTime">Cam Morph</label>
+                <div class="control-row">
+                    <input type="range" id="camMorphTime" min="0.1" max="10.0" step="0.1" value="1.0">
+                    <span id="camMorphTimeVal">1.0s</span>
+                </div>
+                
+                <div style="grid-column: span 2; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-color); border-top: 1px solid var(--border-color); padding-top: 14px; margin-top: 4px;">
+                    Camera Angles
+                </div>
+                <label for="camPitch">Pitch</label>
+                <div class="control-row">
+                    <input type="range" id="camPitch" min="-89" max="89" step="0.5" value="2.0">
+                    <span id="pitchVal">2.0°</span>
+                </div>
+                <label for="camYaw">Yaw</label>
+                <div class="control-row">
+                    <input type="range" id="camYaw" min="-180" max="180" step="0.5" value="48.0">
+                    <span id="yawVal">48.0°</span>
+                </div>
+                <label for="camRoll">Roll</label>
+                <div class="control-row">
+                    <input type="range" id="camRoll" min="-180" max="180" step="0.5" value="30.0">
+                    <span id="rollVal">30.0°</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- State-of-the-Art Visual Debugger HUD Overlay -->
+        <div id="visualDebuggerHUD" style="position: absolute; bottom: 55px; left: 15px; z-index: 100; backdrop-filter: blur(16px); background: rgba(0, 43, 54, 0.9); color: #93a1a1; padding: 18px; border-radius: 12px; border: 1px solid rgba(147, 161, 161, 0.25); box-shadow: 0 12px 40px 0 rgba(0,0,0,0.75); font-family: var(--mono); font-size: 11px; width: 350px; display: flex; flex-direction: column; gap: 12px; transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); opacity: 1;">
+            <div style="font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(147, 161, 161, 0.15); padding-bottom: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2aa198; animation: pulse 1.5s infinite alternate;" id="hudStatusDot"></span>
+                    <span>Visual Debugger HUD</span>
+                </div>
+                <span id="hudToggleHint" style="font-size: 9px; color: var(--base01); text-transform: none;">[d] to hide</span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; border-bottom: 1px dashed rgba(147, 161, 161, 0.15); padding-bottom: 10px;">
+                <span class="mut">SCROLL PROGRESS:</span>
+                <span id="hudScrollProg" style="color: var(--orange); font-weight: 600; text-align: right;">0.0%</span>
+                
+                <span class="mut">ACTIVE SLIDE:</span>
+                <span id="hudActiveSlide" style="color: var(--green); font-weight: 600; text-align: right;">01 / intro.md</span>
+                
+                <span class="mut">SIM PRESET:</span>
+                <span id="hudSimPreset" style="color: var(--yellow); font-weight: 600; text-align: right;">3D Grid (Scatter)</span>
+                
+                <span class="mut">PARTICLES:</span>
+                <span id="hudParticles" style="color: var(--violet); font-weight: 600; text-align: right;">50k @ 1.0x</span>
+
+                <span class="mut">CAMERA XYZ:</span>
+                <span id="hudCamPos" style="color: var(--cyan); font-weight: 600; text-align: right;">X: 18.0 Y: 0.4 Z: 4.6</span>
+            </div>
+
+            <!-- Transition and Morph States -->
+            <div style="display: flex; flex-direction: column; gap: 6px; border-bottom: 1px dashed rgba(147, 161, 161, 0.15); padding-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="mut">SHAPE MORPH:</span>
+                    <span id="hudMorphVal" style="color: var(--magenta); font-weight: 600;">100%</span>
+                </div>
+                <div style="width: 100%; height: 5px; background: rgba(0,0,0,0.3); border-radius: 3px; overflow: hidden;">
+                    <div id="hudMorphBar" style="width: 100%; height: 100%; background: var(--magenta); transition: width 0.1s ease;"></div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px;">
+                    <span class="mut">THEME FADE (LIGHT ➔ DARK):</span>
+                    <span id="hudFadeVal" style="color: var(--blue); font-weight: 600;">0%</span>
+                </div>
+                <div style="width: 100%; height: 5px; background: rgba(0,0,0,0.3); border-radius: 3px; overflow: hidden; display: flex;">
+                    <div id="hudFadeBar" style="width: 0%; height: 100%; background: var(--blue); transition: width 0.1s ease;"></div>
+                </div>
+            </div>
+
+            <!-- Real-Time Event Log Terminal -->
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div class="mut" style="font-weight: 600; font-size: 9px; text-transform: uppercase;">Real-Time Trigger Log:</div>
+                <div id="hudLog" style="height: 70px; background: rgba(0,0,0,0.4); border-radius: 6px; padding: 6px 10px; overflow-y: hidden; font-family: var(--mono); font-size: 9px; line-height: 1.4; color: #839496; display: flex; flex-direction: column; justify-content: flex-end;">
+                    <div>[SYS] HUD initialized. Press [d] or tilde [~] to toggle.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating HUD Toggle Anchor Button -->
+        <button id="hudToggleButton" style="position: absolute; bottom: 15px; left: 15px; z-index: 101; background: var(--panel-bg); color: var(--accent-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 4px 10px; font-family: var(--mono); font-size: 10px; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: all 0.2s ease; display: none;">Show Debug HUD</button>
+
+        <!-- ====== Persistent UI ====== -->
+        <div class="bottombar">
+          <div class="left">
+            <b>NORMAL</b> <span class="mut">· j/k · 1–6</span>
+          </div>
+          <div class="page-track">
+            <span class="pg-label" id="pg-label"><b>01</b><span class="mut">/06 · intro.md</span></span>
+            <div class="dots" id="pg-dots">
+              <button class="active" data-i="0" title="intro"><span class="pip"></span></button>
+              <button data-i="1" title="about"><span class="pip"></span></button>
+              <button data-i="2" title="work"><span class="pip"></span></button>
+              <button data-i="3" title="stack"><span class="pip"></span></button>
+              <button data-i="4" title="now"><span class="pip"></span></button>
+              <button data-i="5" title="contact"><span class="pip"></span></button>
+            </div>
+          </div>
+          <div class="right">
+            <b>wasmgpu</b>
+          </div>
+        </div>
+        <!-- ====== Pages ====== -->
+        <main class="deck" id="deck">
+          <!-- =========================================================
+               PAGE 1 — INTRO · content bottom-left, sim top-right
+               ========================================================= -->
+          <section class="page" style="grid-template-columns: 50% 50%; grid-template-rows: 100%;" data-i="0">
+            <div class="page-marker marker-tr">
+              <span class="k">[01</span><span class="s">/06]</span> &nbsp; <span class="mut">intro.md</span>
+            </div>
+            <div class="quad" style="grid-column: 1; grid-row: 1; align-self: center; justify-self: center; max-width: 40vw; text-align: center; align-items: center;">
+              <div class="eyebrow" style="justify-content: center;">
+                <span class="dot"></span>
+                <span><span class="num">01</span> · who</span>
+              </div>
+              <h1 class="title">
+                hi, i'm <span class="accent">Mantu</span>.
+              </h1>
+              <h2 style="font-size: clamp(20px, 3.5vw, 36px); line-height: 1.1; letter-spacing: -0.5px; color: var(--base02); text-align: center; margin-bottom: 12px; max-width: 48ch;">
+                I build stuff... <span class="magenta">hardware</span> and <span class="magenta">software</span>.
+              </h2>
+              <p class="lead" style="text-align: center; margin-top: 4px; font-weight: 500; font-size: 13px; opacity: 0.75; letter-spacing: 0.3px;">
+                Second-year @ AIT <br>
+                Electronics &amp; Telecom · Graduating 2028
+              </p>
+              <div class="prompt-line" style="margin-top: 6px; justify-content: center;">
+                <span class="u">visitor</span><span class="s">@</span><span class="h">mantu-site</span><span class="s">:</span><span class="p">~</span><span class="s">$</span> <span class="green">scroll</span> <span class="mut">↓</span>
+              </div>
+            </div>
+            <div class="quad" style="grid-column: 2; grid-row: 1; align-self: center; justify-self: center; width: 100%; display: flex; align-items: center; justify-content: center;">
+              <canvas id="donutCanvas" style="width: 100%; min-height: 40em; display: block; background: transparent;"></canvas>
+            </div>
+          </section>
+          <!-- =========================================================
+               PAGE 2 — ABOUT · content top-left, sim bottom-right
+               ========================================================= -->
+          <section class="page slope-b" data-i="1">
+            <div class="page-marker marker-br">
+              <span class="k">[02</span><span class="s">/06]</span> &nbsp; <span class="mut">about.md</span>
+            </div>
+            <div class="quad quad-tl">
+              <div class="eyebrow">
+                <span class="dot" style="background: var(--magenta);"></span>
+                <span><span class="num" style="color: var(--magenta);">02</span> · about</span>
+              </div>
+              <h2 class="heading">// hello world!</h2>
+              <p class="lead">
+                I got into engineering by taking things apart and figuring out why they worked. These days I build embedded systems, fly drones I put together myself, and rice my linux setup.
+              </p>
+              <p class="lead" style="margin-top: 4px;">
+                I sometimes dabble into programming and homelabbing. Just as a hobby, or trying to solve my own problems...
+              </p>
+              <pre class="ascii violet" style="margin-top: 14px; font-family: var(--mono); font-size: 11px;">
+   ┌─ currently ─────────────────────────────────────────┐
+   │ ▸ learning signal processing (third year, coming)   │
+   │ ▸ poking at Verilog — no project yet, but soon      │
+   │ ▸ Secretary, DRONE club                             │
+   └─────────────────────────────────────────────────────┘
+              </pre>
+            </div>
+            <div></div><div></div>
+          </section>
+          <!-- =========================================================
+               PAGE 3 — WORK · content top-right, sim bottom-left
+               ========================================================= -->
+          <section class="page slope-c" data-i="2">
+            <div class="page-marker marker-bl">
+              <span class="k">[03</span><span class="s">/06]</span> &nbsp; <span class="mut">ls projects/</span>
+            </div>
+            <div></div>
+            <div class="quad quad-tr">
+              <div class="eyebrow" style="justify-content: flex-end;">
+                <span><span class="num" style="color: var(--cyan);">03</span> · work</span>
+                <span class="dot" style="background: var(--cyan);"></span>
+              </div>
+              <h2 class="heading">selected work</h2>
+              <div style="display: flex; flex-direction: column; gap: 0; width: 100%;">
+                <div class="project">
+                  <div class="row">
+                    <span class="name">smart-landline</span>
+                    <span class="tags"><span>raspberry-pi</span> <span>whisper.cpp</span> <span>python</span> <span>c</span></span>
+                  </div>
+                  <div class="desc">Took a vintage landline, reverse-engineered the dial mechanism, and wired it to a Raspberry Pi. Used Whisper.cpp for voice recognition to fuzzy-match and dial contacts.</div>
+                </div>
+                <div class="project">
+                  <div class="row">
+                    <span class="name">stair-climbing-bot</span>
+                    <span class="tags"><span>arduino</span> <span>fusion-360</span> <span>c</span> <span>control-systems</span></span>
+                  </div>
+                  <div class="desc">Designed custom wheels, built a 2-wheeled bot with geared motors/encoders, and ran dual PID loops split across 2 Arduinos for wheel sync. Taught me control theory the hard way.</div>
+                </div>
+                <div class="project">
+                  <div class="row">
+                    <span class="name">smart-calendar</span>
+                    <span class="tags"><span>react</span> <span>typescript</span> <span>supabase</span> <span>gemini</span></span>
+                  </div>
+                  <div class="desc">[One sentence: what problem does it solve, what's the interesting part — ill fix this later lol]</div>
+                </div>
+                <div class="project">
+                  <div class="row">
+                    <span class="name">fpv-drones</span>
+                    <span class="tags"><span>betaflight</span> <span>ardupilot</span> <span>c</span> <span>hardware</span></span>
+                  </div>
+                  <div class="desc">Built multiple FPV drones from scratch. Configured Betaflight, analyzed flight controller IMU pipelines, and debugged ESC signaling and PID tuning behaviors.</div>
+                </div>
+              </div>
+              <div style="margin-top: 4px;">
+                <a href="#">→ full archive</a>
+              </div>
+            </div>
+          </section>
+          <!-- =========================================================
+               PAGE 4 — STACK · content bottom-right, sim top-left
+               ========================================================= -->
+          <section class="page slope-d" data-i="3">
+            <div class="page-marker marker-tl">
+              <span class="k">[04</span><span class="s">/06]</span> &nbsp; <span class="mut">grep -r skills</span>
+            </div>
+            <div></div><div></div>
+            <div></div>
+            <div class="quad quad-br">
+              <div class="eyebrow" style="justify-content: flex-end;">
+                <span><span class="num" style="color: var(--green);">04</span> · stack</span>
+                <span class="dot"></span>
+              </div>
+              <h2 class="heading">the toolbelt</h2>
+              <p class="lead">stuff that im familiar with/have dabbled into in the past</p>
+              <div style="display: flex; flex-direction: column; gap: 14px; align-items: flex-end; width: 100%;">
+                <div>
+                  <div class="mut" style="font-size: 11px; margin-bottom: 6px;"># languages</div>
+                  <div class="cloud">
+                    <span class="chip l">c</span>
+                    <span class="chip l">python</span>
+                    <span class="chip l">typescript</span>
+                    <span class="chip l">javascript</span>
+                    <span class="chip l">verilog</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="mut" style="font-size: 11px; margin-bottom: 6px;"># hardware &amp; embedded</div>
+                  <div class="cloud">
+                    <span class="chip t">raspberry-pi</span>
+                    <span class="chip t">arduino</span>
+                    <span class="chip t">betaflight</span>
+                    <span class="chip t">ardupilot</span>
+                    <span class="chip t">flight-controllers</span>
+                    <span class="chip t">fusion-360</span>
+                    <span class="chip t">kicad</span>
+                    <span class="chip t">ltspice</span>
+                    <span class="chip t">stm32</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="mut" style="font-size: 11px; margin-bottom: 6px;"># frameworks &amp; cloud</div>
+                  <div class="cloud">
+                    <span class="chip f">three.js</span>
+                    <span class="chip f">webgpu</span>
+                    <span class="chip f">react</span>
+                    <span class="chip f">supabase</span>
+                    <span class="chip f">whisper.cpp</span>
+                    <span class="chip f">aws</span>
+                    <span class="chip f">gcp</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="mut" style="font-size: 11px; margin-bottom: 6px;"># rig &amp; tools</div>
+                  <div class="cloud">
+                    <span class="chip r">linux</span>
+                    <span class="chip r">homelabbing</span>
+                    <span class="chip r">git</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <!-- =========================================================
+               PAGE 5 — NOW · content top-left (different angle)
+               ========================================================= -->
+          <section class="page slope-e" data-i="4">
+            <div class="page-marker marker-br">
+              <span class="k">[05</span><span class="s">/06]</span> &nbsp; <span class="mut">tail -f now.log</span>
+            </div>
+            <div class="quad quad-tl">
+              <div class="eyebrow">
+                <span class="dot" style="background: var(--yellow);"></span>
+                <span><span class="num" style="color: var(--yellow);">05</span> · currently</span>
+              </div>
+              <h2 class="heading">what i'm working on</h2>
+              <pre class="ascii yellow">
+   ┌─ ~/now.log ────────────────────────────────────────┐
+   │                                                    │
+   │  $ tail -f now.log                                 │
+   │                                                    │
+</pre>
+              <div style="font-size: 13px; line-height: 1.9; max-width: 60ch;">
+                <div><span class="mut">→</span> Wrapping up second year at AIT</div>
+                <div><span class="mut">→</span> <span class="green">shipped</span> smart-calendar app v1, iterating</div>
+                <div><span class="mut">→</span> <span class="violet">building</span> custom flight controller for a drone</div>
+                <div><span class="mut">→</span> Started exploring Verilog with a RISC-V target in mind</div>
+                <div><span class="mut">→</span> <span class="magenta">joined</span> DRc as Secretary</div>
+              </div>
+              <pre class="ascii yellow">
+   │                                                    │
+   └────────────────────────────────────────────────────┘
+              </pre>
+            </div>
+            <div></div><div></div>
+          </section>
+          <!-- =========================================================
+               PAGE 6 — CONTACT · content bottom-left
+               ========================================================= -->
+          <section class="page slope-f" data-i="5">
+            <div class="page-marker marker-tr">
+              <span class="k">[06</span><span class="s">/06]</span> &nbsp; <span class="mut">echo $CONTACT</span>
+            </div>
+            <div></div><div></div>
+            <div class="quad quad-bl">
+              <div class="eyebrow">
+                <span class="dot" style="background: var(--red);"></span>
+                <span><span class="num" style="color: var(--red);">06</span> · say hi</span>
+              </div>
+              <h2 class="heading">let's talk shop</h2>
+              <p class="lead">
+                graphics ideas, sim collabs, a niche question about wgsl atomics — i'd love to hear from you. fastest way is email; slowest is carrier pigeon.
+              </p>
+              <div class="links">
+                <a href="mailto:mantu@example.com">email ↗</a>
+                <a href="https://github.com/mantu">github ↗</a>
+                <a href="https://twitter.com">x/twitter ↗</a>
+                <a href="https://linkedin.com">linkedin ↗</a>
+              </div>
+              <pre class="ascii magenta" style="margin-top: 10px;">  ┌──────────────┐
+  │   thanks!    │
+  │   ╮ (˘ω˘) ╭  │
+  │   ──   ──    │
+  └──────────────┘</pre>
+              <div class="prompt-line" style="margin-top: 4px;">
+                <span class="u">you</span><span class="s">@</span><span class="h">somewhere</span><span class="s">:</span><span class="p">~</span><span class="s">$</span> <span class="green">echo</span> <span class="mut">"hi"</span> <span class="blue">|</span> <span class="cyan">send</span>
+              </div>
+            </div>
+          </section>
+        </main>
+        <canvas id="webgpuCanvas"></canvas>
+        <script>
+            (function() {
+                const canvas = document.getElementById("donutCanvas");
+                if (!canvas) return;
+                const ctx = canvas.getContext("2d");
+                const CHARS = ".░▒▓█"; // blocks charset, avoided spaces to prevent blank spots
+                const SPEED = 0.2; // minimum speed
+                
+                function colorFn(L) { 
+                    const hue = Math.round(330 + L * 40); // Magenta to Orange
+                    const lightness = Math.round(45 + L * 30);
+                    return 'hsl(' + hue + ', 90%, ' + lightness + '%)'; 
+                } // vibrant neon warm gradient
+                
+                let state = { A: 1.0, B: 0.5 };
+                const fontSize = 13;
+                let isDonutVisible = true;
+                
+                function draw() {
+                    if (!isDonutVisible) return;
+                    
+                    const fontStr = 'bold ' + fontSize + 'px "Courier New", Courier, monospace';
+                    ctx.font = fontStr;
+                    const charW = ctx.measureText("M").width;
+                    const charH = fontSize;
+                    const yFactor = charW / charH;
+                    
+                    const containerW = canvas.offsetWidth || 600;
+                    const containerH = canvas.offsetHeight || 400;
+                    const cols = Math.max(1, Math.floor(containerW / charW));
+                    const rows = Math.max(1, Math.floor(containerH / charH));
+                    canvas.width = cols * charW;
+                    canvas.height = rows * charH;
+                    
+                    ctx.clearRect(0, 0, canvas.width, canvas.height); // transparent
+                    ctx.font = fontStr;
+                    ctx.textBaseline = "top";
+                    
+                    const R1 = 1, R2 = 2.2, K2 = 6;
+                    const K1 = (cols * K2 * 2.8) / (8 * (R1 + R2));
+                    const cA = Math.cos(state.A), sA = Math.sin(state.A);
+                    const cB = Math.cos(state.B), sB = Math.sin(state.B);
+                    
+                    const len = cols * rows;
+                    const output = new Array(len).fill(" ");
+                    const lumBuf = new Float32Array(len);
+                    const zbuf = new Float32Array(len);
+                    
+                    for (let theta = 0; theta < 6.2832; theta += 0.06) {
+                        const ct = Math.cos(theta), st = Math.sin(theta);
+                        for (let phi = 0; phi < 6.2832; phi += 0.018) {
+                            const cp = Math.cos(phi), sp = Math.sin(phi);
+                            const cx = R2 + R1 * ct;
+                            const cy = R1 * st;
+                            const x = cx * (cB * cp + sA * sB * sp) - cy * cA * sB;
+                            const y = cx * (sB * cp - sA * cB * sp) + cy * cA * cB;
+                            const z = K2 + cA * cx * sp + cy * sA;
+                            const ooz = 1 / z;
+                            const xp = Math.round(cols / 2 + K1 * ooz * x);
+                            const yp = Math.round(rows / 2 - K1 * ooz * y * yFactor);
+                            const L = cp * ct * sB - cA * ct * sp - sA * st + cB * (cA * st - ct * sA * sp);
+                            if (xp >= 0 && xp < cols && yp >= 0 && yp < rows) {
+                                const idx = xp + yp * cols;
+                                if (ooz > zbuf[idx]) {
+                                    zbuf[idx] = ooz;
+                                    lumBuf[idx] = L;
+                                    const li = Math.max(0, Math.min(CHARS.length - 1, Math.floor(L * (CHARS.length - 1))));
+                                    output[idx] = CHARS[li];
+                                }
+                            }
+                        }
+                    }
+                    
+                    for (let row = 0; row < rows; row++) {
+                        for (let col = 0; col < cols; col++) {
+                            const idx = col + row * cols;
+                            const ch = output[idx];
+                            if (ch !== " ") {
+                                ctx.fillStyle = colorFn(Math.max(0, lumBuf[idx]));
+                                ctx.fillText(ch, col * charW, row * charH);
+                            }
+                        }
+                    }
+                    
+                    state.A += 0.04 * SPEED;
+                    state.B += 0.02 * SPEED;
+                    requestAnimationFrame(draw);
+                }
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        const wasVisible = isDonutVisible;
+                        isDonutVisible = entry.isIntersecting;
+                        if (isDonutVisible && !wasVisible) {
+                            requestAnimationFrame(draw);
+                        }
+                    });
+                }, { threshold: 0.01 });
+                observer.observe(canvas);
+                
+                draw();
+            })();
+        </script>
+        <script src="./dist/WasmGPU.iife.min.js"></script>
+        <script type="module">
+            const canvas = document.getElementById("webgpuCanvas");
+            const wgpu = await WasmGPU.create(canvas, { powerPreference: "high-performance", antialias: true, frustumCulling: true });
+            // Clear = invert(#eee8d5 parchment) = #11172a dark navy. CSS invert flips back to parchment.
+            const scene = wgpu.createScene([0.067, 0.090, 0.165, 1.0]);
+            const camera = wgpu.createCamera.perspective({ fov: 60, near: 0.05, far: 200 });
+            camera.transform.setPosition(18.0, 0.37, 4.63);
+            const controls = wgpu.createControls.trackball(camera, canvas, { target: [12.3, 0.1, -0.5], enableDamping: true, dampingFactor: 0.1 });
+            
+            let points = 25000;
+            let speedMultiplier = 1.0;
+            let currentBaseSize = 10.0;
+            // Simulation state variables
+            let targetPreset = 0.0;
+            let previousPreset = 0.0;
+            let presetTransition = 1.0;
+            let pendingPreset = null;
+            let morphTimeSeconds = 1.0;
+            let camMorphTimeSeconds = 1.0;
+            let camTransition = 1.0;
+            let previousCamSettings = null;
+            let targetCamSettings = null;
+            let currentCamX = 18.0, currentCamY = 0.37, currentCamZ = 4.63;
+            let currentSoftness = 0.15;
+            let currentFade = 0.0;
+            
+            // Camera smoothly interpolated target variables (initially matches page 1 values)
+            let isTransitioning = false;
+            let targetCameraX = 18.0;
+            let targetCameraY = 0.37;
+            let targetCameraZ = 4.63;
+            
+            let targetOffsetX = 12.3;
+            let targetOffsetY = 0.1;
+            let targetOffsetZ = -0.5;
+            
+            let targetPitch = 2.0;
+            let targetYaw = 48.0;
+            let targetRoll = 30.0;
+            
+            // Track dynamic camera pitch tilt from scrolling velocity/direction
+            let pitchOffset = 0.0;
+            let targetPitchOffset = 0.0;
+            let lastScrollTime = 0;
+            let lastScrollTop = 0;
+
+            let realTime = 0.0;
+            let accumulatedTime = 0.0;
+
+            // Visual Debugger HUD DOM Elements
+            const hudScrollProg = document.getElementById("hudScrollProg");
+            const hudActiveSlide = document.getElementById("hudActiveSlide");
+            const hudSimPreset = document.getElementById("hudSimPreset");
+            const hudParticles = document.getElementById("hudParticles");
+            const hudCamPos = document.getElementById("hudCamPos");
+            const hudMorphVal = document.getElementById("hudMorphVal");
+            const hudMorphBar = document.getElementById("hudMorphBar");
+            const hudFadeVal = document.getElementById("hudFadeVal");
+            const hudFadeBar = document.getElementById("hudFadeBar");
+            const hudLog = document.getElementById("hudLog");
+            const visualDebuggerHUD = document.getElementById("visualDebuggerHUD");
+            const hudToggleButton = document.getElementById("hudToggleButton");
+
+            let lastLoggedEvent = "";
+            function hudAppendLog(msg) {
+                if (msg === lastLoggedEvent) return;
+                lastLoggedEvent = msg;
+                const div = document.createElement("div");
+                div.textContent = msg;
+                hudLog.appendChild(div);
+                while (hudLog.children.length > 5) {
+                    hudLog.removeChild(hudLog.firstChild);
+                }
+                hudLog.scrollTop = hudLog.scrollHeight;
+            }
+
+            const particleCountSelect = document.getElementById("particleCount");
+            const animSpeedInput = document.getElementById("animSpeed");
+            const speedValSpan = document.getElementById("speedVal");
+            const presetTypeSelect = document.getElementById("presetType");
+            const morphTimeInput = document.getElementById("morphTime");
+            const morphTimeValSpan = document.getElementById("morphTimeVal");
+            const camMorphTimeInput = document.getElementById("camMorphTime");
+            const camMorphTimeValSpan = document.getElementById("camMorphTimeVal");
+            const particleSizeInput = document.getElementById("particleSize");
+            const sizeValSpan = document.getElementById("sizeVal");
+            const softnessInput = document.getElementById("starSoftness");
+            const softnessValSpan = document.getElementById("softnessVal");
+            const targetXInput = document.getElementById("targetX");
+            const targetXValSpan = document.getElementById("targetXVal");
+            const targetYInput = document.getElementById("targetY");
+            const targetYValSpan = document.getElementById("targetYVal");
+            const targetZInput = document.getElementById("targetZ");
+            const targetZValSpan = document.getElementById("targetZVal");
+            const resetTargetBtn = document.getElementById("resetTarget");
+            const pitchInput = document.getElementById("camPitch");
+            const pitchValSpan = document.getElementById("pitchVal");
+            const yawInput = document.getElementById("camYaw");
+            const yawValSpan = document.getElementById("yawVal");
+            const rollInput = document.getElementById("camRoll");
+            const rollValSpan = document.getElementById("rollVal");
+            const camPitchValOverlay = document.getElementById("camPitchVal");
+            const camYawValOverlay = document.getElementById("camYawVal");
+            const camRollValOverlay = document.getElementById("camRollVal");
+            function updateCameraFromAngles() {
+                const pitch = (parseFloat(pitchInput.value) + (typeof pitchOffset !== 'undefined' ? pitchOffset : 0.0)) * Math.PI / 180;
+                const yaw = parseFloat(yawInput.value) * Math.PI / 180;
+                const roll = parseFloat(rollInput.value) * Math.PI / 180;
+                
+                const tx = controls.target[0];
+                const ty = controls.target[1];
+                const tz = controls.target[2];
+                
+                const cPos = camera.position || (camera.transform ? camera.transform.position : null);
+                if (!cPos) return;
+                const px = cPos[0] ?? cPos.x ?? 0;
+                const py = cPos[1] ?? cPos.y ?? 0;
+                const pz = cPos[2] ?? cPos.z ?? 0;
+                
+                const dx = px - tx;
+                const dy = py - ty;
+                const dz = pz - tz;
+                const r = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                
+                const newTx = px - r * Math.cos(pitch) * Math.sin(yaw);
+                const newTy = py - r * Math.sin(pitch);
+                const newTz = pz - r * Math.cos(pitch) * Math.cos(yaw);
+                
+                // standard forward
+                const fx = newTx - px;
+                const fy = newTy - py;
+                const fz = newTz - pz;
+                const fLen = Math.sqrt(fx*fx + fy*fy + fz*fz) || 1;
+                const fnx = fx / fLen;
+                const fny = fy / fLen;
+                const fnz = fz / fLen;
+                
+                // standard unrolled up basis
+                let upVecX = 0, upVecY = 1, upVecZ = 0;
+                if (Math.abs(fnx * upVecX + fny * upVecY + fnz * upVecZ) > 0.999) {
+                    upVecX = 1; upVecY = 0; upVecZ = 0;
+                }
+                const sRightX = fny * upVecZ - fnz * upVecY;
+                const sRightY = fnz * upVecX - fnx * upVecZ;
+                const sRightZ = fnx * upVecY - fny * upVecX;
+                const sRightLen = Math.sqrt(sRightX*sRightX + sRightY*sRightY + sRightZ*sRightZ) || 1;
+                const srnx = sRightX / sRightLen;
+                const srny = sRightY / sRightLen;
+                const srnz = sRightZ / sRightLen;
+                
+                const sunx = srny * fnz - srnz * fny;
+                const suny = srnz * fnx - srnx * fnz;
+                const sunz = srnx * fny - srny * fnx;
+                
+                // rotate standard up by roll angle around forward vector
+                const newUpX = sunx * Math.cos(roll) + srnx * Math.sin(roll);
+                const newUpY = suny * Math.cos(roll) + srny * Math.sin(roll);
+                const newUpZ = sunz * Math.cos(roll) + srnz * Math.sin(roll);
+                
+                camera.lookAtWithUp([newTx, newTy, newTz], [newUpX, newUpY, newUpZ]);
+                controls.setTarget(newTx, newTy, newTz);
+                controls.syncFromCamera();
+            }
+            pitchInput.addEventListener("input", (e) => {
+                const val = parseFloat(e.target.value).toFixed(1);
+                pitchValSpan.textContent = val + "°";
+                if (camPitchValOverlay) camPitchValOverlay.textContent = val + "°";
+                targetPitch = parseFloat(val);
+                isTransitioning = false;
+                updateCameraFromAngles();
+            });
+            yawInput.addEventListener("input", (e) => {
+                const val = parseFloat(e.target.value).toFixed(1);
+                yawValSpan.textContent = val + "°";
+                if (camYawValOverlay) camYawValOverlay.textContent = val + "°";
+                targetYaw = parseFloat(val);
+                isTransitioning = false;
+                updateCameraFromAngles();
+            });
+            rollInput.addEventListener("input", (e) => {
+                const val = parseFloat(e.target.value).toFixed(1);
+                rollValSpan.textContent = val + "°";
+                if (camRollValOverlay) camRollValOverlay.textContent = val + "°";
+                targetRoll = parseFloat(val);
+                isTransitioning = false;
+                updateCameraFromAngles();
+            });
+            const collapseToggleBtn = document.getElementById("collapseToggle");
+            const collapseIcon = document.getElementById("collapseIcon");
+            const controlsBody = document.getElementById("controlsBody");
+            const controlPanel = document.getElementById("controlPanel");
+            let isCollapsed = false;
+            collapseToggleBtn.addEventListener("click", () => {
+                isCollapsed = !isCollapsed;
+                if (isCollapsed) {
+                    controlsBody.style.display = "none";
+                    controlPanel.style.width = "220px";
+                    collapseIcon.innerHTML = `<polyline points="6 9 12 15 18 9"></polyline>`;
+                } else {
+                    controlsBody.style.display = "grid";
+                    controlPanel.style.width = "340px";
+                    collapseIcon.innerHTML = `<polyline points="18 15 12 9 6 15"></polyline>`;
+                }
+            });
+            const camPosValSpan = document.getElementById("camPosVal");
+            const camTarValSpan = document.getElementById("camTarVal");
+            animSpeedInput.addEventListener("input", (e) => {
+                speedMultiplier = parseFloat(e.target.value);
+                speedValSpan.textContent = speedMultiplier.toFixed(1) + "x";
+            });
+            softnessInput.addEventListener("input", (e) => {
+                currentSoftness = parseFloat(e.target.value);
+                softnessValSpan.textContent = currentSoftness.toFixed(2);
+                if (starPointCloud) starPointCloud.softness = currentSoftness;
+            });
+            particleSizeInput.addEventListener("input", (e) => {
+                currentBaseSize = parseFloat(e.target.value);
+                sizeValSpan.textContent = currentBaseSize.toFixed(1);
+                if (starPointCloud) starPointCloud.basePointSize = currentBaseSize;
+            });
+            presetTypeSelect.addEventListener("change", (e) => {
+                const requested = parseFloat(e.target.value);
+                if (presetTransition < 1.0) {
+                    pendingPreset = requested;
+                } else {
+                    previousPreset = targetPreset;
+                    targetPreset = requested;
+                    presetTransition = 0.0;
+                    pendingPreset = null;
+                }
+            });
+            morphTimeInput.addEventListener("input", (e) => {
+                morphTimeSeconds = parseFloat(e.target.value);
+                morphTimeValSpan.textContent = morphTimeSeconds.toFixed(1) + "s";
+            });
+            camMorphTimeInput.addEventListener("input", (e) => {
+                camMorphTimeSeconds = parseFloat(e.target.value);
+                camMorphTimeValSpan.textContent = camMorphTimeSeconds.toFixed(1) + "s";
+            });
+            let lastTx = 0.0;
+            let lastTy = 0.0;
+            let lastTz = 0.0;
+            function updateCameraTarget() {
+                const x = targetXInput ? parseFloat(targetXInput.value) : targetOffsetX;
+                const y = targetYInput ? parseFloat(targetYInput.value) : targetOffsetY;
+                const z = targetZInput ? parseFloat(targetZInput.value) : targetOffsetZ;
+                controls.setTarget(x, y, z);
+                if (targetXValSpan) targetXValSpan.textContent = x.toFixed(1);
+                if (targetYValSpan) targetYValSpan.textContent = y.toFixed(1);
+                if (targetZValSpan) targetZValSpan.textContent = z.toFixed(1);
+                lastTx = x;
+                lastTy = y;
+                lastTz = z;
+                
+                targetOffsetX = x;
+                targetOffsetY = y;
+                targetOffsetZ = z;
+                isTransitioning = false;
+                
+                const cPos = camera.position || (camera.transform ? camera.transform.position : null);
+                if (cPos) {
+                    targetCameraX = cPos[0] ?? cPos.x ?? 0;
+                    targetCameraY = cPos[1] ?? cPos.y ?? 0;
+                    targetCameraZ = cPos[2] ?? cPos.z ?? 0;
+                }
+            }
+            if (targetXInput) targetXInput.addEventListener("input", updateCameraTarget);
+            if (targetYInput) targetYInput.addEventListener("input", updateCameraTarget);
+            if (targetZInput) targetZInput.addEventListener("input", updateCameraTarget);
+            if (resetTargetBtn) resetTargetBtn.addEventListener("click", () => {
+                if (targetXInput) targetXInput.value = "0.0";
+                if (targetYInput) targetYInput.value = "0.0";
+                if (targetZInput) targetZInput.value = "0.0";
+                updateCameraTarget();
+            });
+            function generateGalaxy(n) {
+                const rng = createRng(1);
+                const randomNormal = createNormalRng(rng);
+                const radius = 15.0;
+                const coord = new Float32Array(n * 4);
+                for (let i = 0; i < n; i++) {
+                    const u = rng();
+                    let r = -(radius / 2.0) * Math.log(1.0 - u);
+                    if (r < 0.05) r = 0.05;
+                    if (r > radius * 4.0) r = radius * 4.0;
+                    const theta = rng() * 2.0 * Math.PI;
+                    const gaussian = 0.5 * Math.exp(-Math.pow(r / (radius * 0.2), 2));
+                    const thickness = 0.2 * (1.0 + r / radius);
+                    const y = randomNormal(0.0, gaussian + thickness);
+                    coord[i * 4 + 0] = theta;
+                    coord[i * 4 + 1] = r;
+                    coord[i * 4 + 2] = y;
+                    coord[i * 4 + 3] = Math.min(Math.max(r / radius, 0.0), 1.0);
+                }
+                return coord;
+            }
+            function createRng(seed) {
+                let s = seed;
+                return function() {
+                    let t = s += 0x6D2B79F5;
+                    t = Math.imul(t ^ (t >>> 15), t | 1);
+                    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+            }
+            function createNormalRng(rng) {
+                let hasSpare = false;
+                let spare = 0;
+                return function(mean, stdDev) {
+                    if (hasSpare) {
+                        hasSpare = false;
+                        return mean + spare * stdDev;
+                    }
+                    let u1 = rng();
+                    while (u1 === 0) u1 = rng();
+                    let u2 = rng();
+                    let r = Math.sqrt(-2.0 * Math.log(u1));
+                    let theta = 2.0 * Math.PI * u2;
+                    spare = r * Math.sin(theta);
+                    hasSpare = true;
+                    return mean + r * Math.cos(theta) * stdDev;
+                };
+            }
+                
+            const wgsl = `
+            fn pcg_hash(v: u32) -> u32 {
+                var state = v * 747796405u + 2891336453u;
+                var word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+                return (word >> 22u) ^ word;
+            }
+            
+            fn hash_vec2(v: u32) -> vec2<f32> {
+                let h1 = pcg_hash(v);
+                let h2 = pcg_hash(h1 + 12345u);
+                return vec2<f32>(f32(h1) / 4294967296.0, f32(h2) / 4294967296.0);
+            }
+            struct Star { theta_0: f32, r: f32, y: f32, scalar: f32 };
+            struct PointData { position: vec3<f32>, scalar: f32 };
+            struct SimulationUniforms {
+                time: f32,
+                totalPoints: f32,
+                preset: f32,
+                prevPreset: f32,
+                presetTransition: f32,
+                absTime: f32,
+                pad1: f32,
+                pad2: f32,
+            };
+            @group(0) @binding(0) var<storage, read> in_coord: array<Star>;
+            @group(0) @binding(1) var<storage, read_write> out_points: array<PointData>;
+            @group(0) @binding(2) var<uniform> uniforms: SimulationUniforms;
+            @compute @workgroup_size(256)
+            fn main(@builtin(global_invocation_id) global_id: vec3<u32>) {
+                let idx = global_id.x;
+                if (idx >= arrayLength(&in_coord)) { return; }
+                let star = in_coord[idx];
+                let r = max(star.r, 0.1);
+                
+                var out: PointData;
+                let dim = u32(ceil(pow(uniforms.totalPoints, 1.0/2.0)));
+                let f_idx = f32(idx);
+                let f_dim = f32(dim);
+                let x_i = f32(idx % dim);
+                let y_i = f32(idx / dim);
+                var final_pos = vec3<f32>(0.0);
+                var final_scalar = 0.0;
+                
+                let stype_prev = u32(uniforms.prevPreset + 0.1);
+                let stype_curr = u32(uniforms.preset + 0.1);
+                let max_iter = select(1u, 2u, stype_prev != stype_curr && uniforms.presetTransition < 1.0);
+                
+                for(var iter = 0u; iter < max_iter; iter = iter + 1u) {
+                    let stype = select(stype_curr, stype_prev, iter == 0u && max_iter == 2u);
+                    var pos = vec3<f32>(0.0);
+                    var scalar = 0.0;
+                    if (stype == 0u) {
+                        // Preset 0: 3D Grid (previously shape 1, anim 0)
+                        let star_omega = 1.8 / r;
+                        let theta_base = star.theta_0 + star_omega * uniforms.time;
+                        let phase = 2.0 * (theta_base - 0.2 * uniforms.time) + r * 1.35;
+                        let edge_fade = smoothstep(14.0, 8.0, r);
+                        let density_boost = (1.0 + cos(phase)) * 0.15 * edge_fade;
+                        scalar = clamp(star.scalar + density_boost, 0.0, 1.0);
+                        let dim3 = u32(ceil(pow(uniforms.totalPoints, 1.0/3.0)));
+                        let x3 = f32(idx % dim3);
+                        let y3 = f32((idx / dim3) % dim3);
+                        let z3 = f32(idx / (dim3 * dim3));
+                        let spacing = 1.5;
+                        let offset = (f32(dim3) - 1.0) * spacing * 0.5;
+                        pos = vec3<f32>(x3 * spacing - offset, y3 * spacing - offset, z3 * spacing - offset);
+                    } else if (stype == 1u) {
+                        // Preset 1: Ring / Cartwheel Galaxy (previously shape 0, anim 3)
+                        let ring_radius = 5.0 + sin(uniforms.time * 0.5) * 2.0; 
+                        let dist_to_ring = abs(r - ring_radius);
+                        let ring_pull = exp(-dist_to_ring * 0.7); 
+                        let r_actual = mix(r, ring_radius, ring_pull * 0.6);
+                        let is_core = smoothstep(2.5, 0.5, r);
+                        let r_final = mix(r_actual, r * 0.5, is_core);
+                        let omega = mix(0.12, 1.8 / (r_final + 0.5), is_core);
+                        let theta_actual = star.theta_0 + omega * uniforms.time;
+                        pos = vec3<f32>(r_final * cos(theta_actual), star.y * (1.0 - ring_pull * 0.5), r_final * sin(theta_actual));
+                        let ring_glow = ring_pull * 0.6;
+                        let core_glow = exp(-r_final * 0.8) * 0.4;
+                        scalar = clamp(star.scalar * 0.5 + ring_glow + core_glow, 0.0, 1.0);
+                    } else if (stype == 2u) {
+                        // Preset 2: Fractal Terrain (previously shape 10, anim 0)
+                        let t = uniforms.absTime * 0.375;
+                        let h = hash_vec2(idx);
+                        let u_base = (x_i / (f_dim - 1.0)) * 2.0 - 1.0;
+                        let v_base = (y_i / (f_dim - 1.0)) * 2.0 - 1.0;
+                        let cell_size = 2.0 / f_dim;
+                        let u = clamp(u_base + (h.x - 0.5) * cell_size * 1.5, -1.0, 1.0);
+                        let v = clamp(v_base + (h.y - 0.5) * cell_size * 1.5, -1.0, 1.0);
+                        let rx = u * sqrt(1.0 - v * v * 0.5) * 6.5;
+                        let ry = v * sqrt(1.0 - u * u * 0.5) * 6.5;
+                        let r_norm = sqrt(rx * rx + ry * ry) / 6.5;
+                        let edge_fade = smoothstep(1.0, 0.4, r_norm);
+                        let warp_x = sin(ry * 0.8 + t * 0.6) * 1.2;
+                        let warp_y = cos(rx * 0.8 - t * 0.5) * 1.2;
+                        let nx = rx * 1.1 + warp_x;
+                        let ny = ry * 1.1 + warp_y;
+                        let w1 = sin(nx * 0.8 + t * 0.4) * cos(ny * 0.7 - t * 0.3) * 1.8;
+                        let w2 = sin(nx * 2.2 - t * 0.9) * sin(ny * 1.9 + t * 0.8) * 0.75;
+                        let w3 = cos(nx * 4.8 + t * 1.8) * sin(ny * 5.3 - t * 2.2) * 0.3;
+                        let w4 = sin(nx * 10.0 - t * 3.0) * cos(ny * 9.5 + t * 2.8) * 0.1;
+                        let z = (w1 + w2 + w3 + w4) * edge_fade;
+                        let peak_glow = smoothstep(-1.5, 2.5, w1 + w2 + w3 + w4);
+                        scalar = clamp((0.15 + peak_glow * 0.85) * edge_fade, 0.0, 1.0);
+                        pos = vec3<f32>(rx * 2.5, z * 1.5, ry * 2.5);
+                    }
+                    // Rotate the entire shape based on time
+                    if (stype != 1u) {
+                        let stime = uniforms.time * 0.2;
+                        let cos_t = cos(stime);
+                        let sin_t = sin(stime);
+                        let rx = pos.x * cos_t - pos.z * sin_t;
+                        let rz = pos.x * sin_t + pos.z * cos_t;
+                        pos = vec3<f32>(rx, pos.y, rz);
+                    }
+                    if (iter == 0u) { final_pos = pos; final_scalar = scalar; } 
+                    else {
+                        let eased_t = smoothstep(0.0, 1.0, uniforms.presetTransition);
+                        final_pos = mix(final_pos, pos, eased_t);
+                        final_scalar = mix(final_scalar, scalar, eased_t);
+                    }
+                }
+                out.position = final_pos;
+                out.scalar = final_scalar;
+                out_points[idx] = out;
+            }`;
+            const computePipeline = wgpu.compute.createPipeline({ code: wgsl, entryPoint: "main" });
+            const uniform = wgpu.compute.createUniformBuffer({ byteLength: 32, copyDst: true });
+            let inBuffer = null;
+            let outBuffer = null;
+            let starPointCloud = null;
+            let bindGroup = null;
+            async function rebuildSimulation(newPointsCount) {
+                points = newPointsCount;
+                if (inBuffer) inBuffer.destroy();
+                if (outBuffer) outBuffer.destroy();
+                if (starPointCloud) {
+                    scene.remove(starPointCloud);
+                    starPointCloud.destroy();
+                }
+                const galaxyData = generateGalaxy(points);
+                
+                inBuffer = wgpu.compute.createStorageBuffer({ byteLength: galaxyData.byteLength, data: galaxyData });
+                outBuffer = wgpu.compute.createStorageBuffer({ byteLength: galaxyData.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX });
+                // CSS invert(1) is on the canvas. We render bright salmon particles on dark (#11172a) bg.
+                // After CSS inversion: dark navy bg -> parchment, bright salmon -> dark teal/black ink.
+                // The stops are made completely uniform to remove the position/height-dependent gradient color and visibility features.
+                const starStops = [
+                    [1.0,   0.831, 0.788, 1.0],  // invert of Base03 #002b36 -- core, fully opaque
+                    [0.0,   0.831, 0.788, 1.0]   // uniform solid color & full opacity across all positions/heights
+                ];
+                starPointCloud = wgpu.createPointCloud({
+                    pointsBuffer: outBuffer, pointCount: points,
+                    basePointSize: currentBaseSize, sizeAttenuation: 2.0, minPointSize: 1.0, maxPointSize: 200.0,
+                    softness: currentSoftness, opacity: 1.0, boundsRadius: 50.0,
+                    scaleTransform: {
+                        componentCount: 4, componentIndex: 3, stride: 4, offset: 0,
+                        mode: "linear", clampMode: "none", domainMin: 0.0, domainMax: 1.0, gamma: 0.7
+                    },
+                    colormap: "custom",
+                    colormapStops: starStops
+                });
+                scene.add(starPointCloud);
+                bindGroup = computePipeline.createBindGroup(0, { 0: inBuffer, 1: outBuffer, 2: uniform });
+            }
+            await rebuildSimulation(points);
+            particleCountSelect.addEventListener("change", async (e) => {
+                const newPoints = parseInt(e.target.value);
+                bindGroup = null; // Pause compute pass during rebuild
+                await rebuildSimulation(newPoints);
+            });
+            // ============ Scroll nav + keyboard + morph synchronization ============
+            const deck = document.getElementById('deck');
+            const pages = [...document.querySelectorAll('.page')];
+            const dots = [...document.querySelectorAll('#pg-dots button')];
+            const pgLabel = document.getElementById('pg-label');
+            const PAGE_META = [
+                { n: '01', label: 'intro.md' },
+                { n: '02', label: 'about.md' },
+                { n: '03', label: 'ls projects/' },
+                { n: '04', label: 'grep skills' },
+                { n: '05', label: 'now.log' },
+                { n: '06', label: 'echo $CONTACT' },
+            ];
+            const PAGE_SIM_SETTINGS = [
+                { 
+                    preset: 0.0, size: 10.0, speed: 1.0, softness: 0.15, morph: 1.0, camMorph: 1.0,
+                    offsetX: 12.3, offsetY: 0.1, offsetZ: -0.5,
+                    pitch: 2.0, yaw: 48.0, roll: 30.0,
+                    cameraX: 18.0, cameraY: 0.37, cameraZ: 4.63
+                }, // Intro: 3D Grid (Scatter)
+                { 
+                    preset: 0.0, size: 10.0, speed: 1.0, softness: 0.15, morph: 1.0, camMorph: 1.0,
+                    offsetX: 12.3, offsetY: 0.1, offsetZ: -0.5,
+                    pitch: 2.0, yaw: 48.0, roll: 30.0,
+                    cameraX: 18.0, cameraY: 0.37, cameraZ: 4.63
+                }, // About: 3D Grid (Scatter)
+                { 
+                    preset: 2.0, size: 10.0, speed: 0.0, softness: 0.15, morph: 1.0, camMorph: 1.0,
+                    offsetX: 6.7, offsetY: 1.7, offsetZ: -0.9,
+                    pitch: -11.0, yaw: 52.5, roll: -29.5,
+                    cameraX: 6.07, cameraY: 0.34, cameraZ: 4.68
+                }, // Work: Fractal Terrain
+                { 
+                    preset: 2.0, size: 10.0, speed: 0.0, softness: 0.15, morph: 1.0, camMorph: 1.0,
+                    offsetX: 6.7, offsetY: 1.7, offsetZ: -0.9,
+                    pitch: -11.0, yaw: 52.5, roll: -29.5,
+                    cameraX: 6.07, cameraY: 0.34, cameraZ: 4.68
+                }, // Stack: Fractal Terrain
+                { 
+                    preset: 1.0, size: 10.0, speed: 0.6, softness: 0.15, morph: 1.0, camMorph: 1.0,
+                    offsetX: -1.0, offsetY: 1.0, offsetZ: 1.9,
+                    pitch: -4.5, yaw: 68.5, roll: 33.5,
+                    cameraX: 6.11, cameraY: 0.40, cameraZ: 4.70
+                }, // Now: Ring / Cartwheel Galaxy
+                { 
+                    preset: 1.0, size: 10.0, speed: 0.3, softness: 0.0, camMorph: 1.0,
+                    offsetX: 0.0, offsetY: 0.0, offsetZ: 0.0,
+                    pitch: 0.0, yaw: 0.0, roll: 0.0,
+                    cameraX: 0.0, cameraY: 0.0, cameraZ: 1.0
+                }  // Say Hi: Ring / Cartwheel Galaxy
+            ];
+            let activePage = 0;
+            function setActive(i) {
+                dots.forEach((d, j) => d.classList.toggle('active', j === i));
+                const m = PAGE_META[i];
+                pgLabel.innerHTML = `<b>${m.n}</b><span class="mut">/06 · ${m.label}</span>`;
+                activePage = i;
+                try { localStorage.setItem('pf-page', i); } catch(e) {}
+                
+                // Keep WebGPU canvas at 1.0 opacity at all times so it never leaks the white browser background.
+                const webgpuCanvas = document.getElementById('webgpuCanvas');
+                if (webgpuCanvas) {
+                    webgpuCanvas.style.opacity = '1';
+                }
+                
+                document.body.style.transition = 'none';
+                document.body.style.backgroundColor = 'transparent';
+                
+                // Trigger Background simulation morph
+                const settings = PAGE_SIM_SETTINGS[i];
+                if (settings) {
+                    // Queue transition if one is already in progress
+                    const newPreset = settings.preset;
+                    if (targetPreset !== newPreset) {
+                        if (presetTransition < 1.0) {
+                            pendingPreset = newPreset;
+                        } else {
+                            previousPreset = targetPreset;
+                            targetPreset = newPreset;
+                            presetTransition = 0.0;
+                            presetTypeSelect.value = targetPreset.toString();
+                            pendingPreset = null;
+                        }
+                    }
+                    // Update particle size
+                    currentBaseSize = settings.size;
+                    particleSizeInput.value = currentBaseSize;
+                    sizeValSpan.textContent = currentBaseSize.toFixed(1);
+                    if (starPointCloud) starPointCloud.basePointSize = currentBaseSize;
+                    // Update simulation speed
+                    speedMultiplier = settings.speed;
+                    animSpeedInput.value = speedMultiplier;
+                    speedValSpan.textContent = speedMultiplier.toFixed(1) + "x";
+
+                    // Update softness
+                    if (settings.softness !== undefined) {
+                        currentSoftness = settings.softness;
+                        softnessInput.value = currentSoftness;
+                        softnessValSpan.textContent = currentSoftness.toFixed(2);
+                        if (starPointCloud) starPointCloud.softness = currentSoftness;
+                    }
+                    // Update morph time
+                    if (settings.morph !== undefined) {
+                        morphTimeSeconds = settings.morph;
+                        morphTimeInput.value = morphTimeSeconds;
+                        morphTimeValSpan.textContent = morphTimeSeconds.toFixed(1) + "s";
+                    }
+                    // Update cam morph time
+                    if (settings.camMorph !== undefined) {
+                        camMorphTimeSeconds = settings.camMorph;
+                        camMorphTimeInput.value = camMorphTimeSeconds;
+                        camMorphTimeValSpan.textContent = camMorphTimeSeconds.toFixed(1) + "s";
+                    }
+                    
+                    // Trigger camera morph
+                    previousCamSettings = {
+                        offsetX: targetXInput ? parseFloat(targetXInput.value) : targetOffsetX,
+                        offsetY: targetYInput ? parseFloat(targetYInput.value) : targetOffsetY,
+                        offsetZ: targetZInput ? parseFloat(targetZInput.value) : targetOffsetZ,
+                        cameraX: currentCamX,
+                        cameraY: currentCamY,
+                        cameraZ: currentCamZ,
+                        pitch: parseFloat(pitchInput.value),
+                        yaw: parseFloat(yawInput.value),
+                        roll: parseFloat(rollInput.value)
+                    };
+                    targetCamSettings = Object.assign({}, settings);
+                    camTransition = 0.0;
+                }
+            }
+            function go(i) {
+                i = Math.max(0, Math.min(pages.length - 1, i));
+                const top = pages[i].offsetTop;
+                deck.scrollTo({ top, behavior: 'smooth' });
+            }
+            dots.forEach(d => d.addEventListener('click', () => go(parseInt(d.dataset.i, 10))));
+            // observe which page is in view (IntersectionObserver disabled so scroll percentages drive active pages exclusively)
+            const io = new IntersectionObserver((entries) => {
+                // Let frame loop drive slide snapping precisely by scroll percentage
+            }, { root: deck, threshold: [0.25] });
+            pages.forEach(p => io.observe(p));
+            // keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) {
+                    return; // Don't intercept typing in inputs/sliders
+                }
+                const cur = dots.findIndex(d => d.classList.contains('active'));
+                const idx = cur < 0 ? 0 : cur;
+                if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'PageDown') { e.preventDefault(); go(idx + 1); }
+                else if (e.key === 'ArrowUp' || e.key === 'k' || e.key === 'PageUp') { e.preventDefault(); go(idx - 1); }
+                else if (e.key === 'Home') { e.preventDefault(); go(0); }
+                else if (e.key === 'End') { e.preventDefault(); go(pages.length - 1); }
+                else if (/^[1-6]$/.test(e.key)) { e.preventDefault(); go(parseInt(e.key, 10) - 1); }
+            });
+            // restore scroll position on load
+            try {
+                const saved = parseInt(localStorage.getItem('pf-page') || '0', 10);
+                if (saved > 0) setTimeout(() => go(saved), 100);
+            } catch(e) {}
+
+            // Track scrolling state to drive camera pitch dynamic offsets smoothly
+            deck.addEventListener('scroll', () => {
+                const currentScrollTop = deck.scrollTop;
+                const delta = currentScrollTop - lastScrollTop;
+                // Fluid proportional tilt instead of magnetic fixed +/- 5
+                targetPitchOffset = Math.max(-10.0, Math.min(10.0, delta * 0.15));
+                lastScrollTop = currentScrollTop;
+                lastScrollTime = performance.now();
+            }, { passive: true });
+            wgpu.run((dt, time) => {
+                let actualDt = dt;
+                if (Math.random() < 0.05) console.log("DEBUG DT:", dt, typeof dt, "accumulatedTime:", accumulatedTime);
+
+                // Lerp pitchOffset smoothly. If scrolling stops (no scroll event in last 150ms), set target to 0
+                const isScrolling = (performance.now() - lastScrollTime) < 150;
+                if (!isScrolling) {
+                    targetPitchOffset = 0.0;
+                }
+                pitchOffset += (targetPitchOffset - pitchOffset) * 0.08;
+                
+                // Smoothly interpolate camera target and angles based on time transition
+                if (camTransition < 1.0 && previousCamSettings && targetCamSettings) {
+                    camTransition = Math.min(1.0, camTransition + actualDt / camMorphTimeSeconds);
+                    
+                    // Smoothstep easing
+                    const t = camTransition;
+                    const smoothT = t * t * (3 - 2 * t);
+                    
+                    const s0 = previousCamSettings;
+                    const s1 = targetCamSettings;
+                    
+                    function lerp(a, b, amt) { return a + (b - a) * amt; }
+                    function lerpAngle(a, b, amt) {
+                        let diff = b - a;
+                        while (diff > 180) diff -= 360;
+                        while (diff < -180) diff += 360;
+                        return a + diff * amt;
+                    }
+                    
+                    const curTx = lerp(s0.offsetX, s1.offsetX, smoothT);
+                    const curTy = lerp(s0.offsetY, s1.offsetY, smoothT);
+                    const curTz = lerp(s0.offsetZ, s1.offsetZ, smoothT);
+                    
+                    const curCx = lerp(s0.cameraX, s1.cameraX, smoothT);
+                    const curCy = lerp(s0.cameraY, s1.cameraY, smoothT);
+                    const curCz = lerp(s0.cameraZ, s1.cameraZ, smoothT);
+                    
+                    const curPitch = lerpAngle(s0.pitch, s1.pitch, smoothT);
+                    const curYaw = lerpAngle(s0.yaw, s1.yaw, smoothT);
+                    const curRoll = lerpAngle(s0.roll, s1.roll, smoothT);
+                    
+                    pitchInput.value = curPitch.toFixed(1);
+                    yawInput.value = curYaw.toFixed(1);
+                    rollInput.value = curRoll.toFixed(1);
+                    
+                    if (targetXInput) targetXInput.value = curTx.toFixed(1);
+                    if (targetYInput) targetYInput.value = curTy.toFixed(1);
+                    if (targetZInput) targetZInput.value = curTz.toFixed(1);
+                    
+                    currentCamX = curCx;
+                    currentCamY = curCy;
+                    currentCamZ = curCz;
+                    
+                    if (camera && controls) {
+                        controls.setTarget(curTx, curTy, curTz);
+                        if (camera.transform) {
+                            camera.transform.setPosition(curCx, curCy, curCz);
+                        } else {
+                            camera.position = [curCx, curCy, curCz];
+                        }
+                        updateCameraFromAngles();
+                    }
+                } else if (camera && controls) {
+                    // Update currentCam variables from manual user interaction
+                    const cPos = camera.position || (camera.transform ? camera.transform.position : null);
+                    if (cPos) {
+                        currentCamX = cPos[0] ?? cPos.x ?? currentCamX;
+                        currentCamY = cPos[1] ?? cPos.y ?? currentCamY;
+                        currentCamZ = cPos[2] ?? cPos.z ?? currentCamZ;
+                    }
+                    // Apply real-time scroll pitch tilting when scrolling or settling back to rest
+                    const isScrolling = (performance.now() - lastScrollTime) < 150;
+                    const isPitchSettling = Math.abs(pitchOffset) > 0.01;
+                    if (isScrolling || isPitchSettling) {
+                        updateCameraFromAngles();
+                    }
+                }
+                
+                controls.update(actualDt);
+                // Sync UI from camera target controls if changed by user panning (via trackball controls)
+                const tx = controls.target[0];
+                const ty = controls.target[1];
+                const tz = controls.target[2];
+                if (Math.abs(tx - lastTx) > 0.01 || Math.abs(ty - lastTy) > 0.01 || Math.abs(tz - lastTz) > 0.01) {
+                    if (targetXInput) targetXInput.value = tx.toFixed(1);
+                    if (targetYInput) targetYInput.value = ty.toFixed(1);
+                    if (targetZInput) targetZInput.value = tz.toFixed(1);
+                    if (targetXValSpan) targetXValSpan.textContent = tx.toFixed(1);
+                    if (targetYValSpan) targetYValSpan.textContent = ty.toFixed(1);
+                    if (targetZValSpan) targetZValSpan.textContent = tz.toFixed(1);
+                    lastTx = tx;
+                    lastTy = ty;
+                    lastTz = tz;
+                }
+                // Update Telemetry Debugger and Camera Angles
+                if (camera && controls) {
+                    const cPos = camera.position || (camera.transform ? camera.transform.position : null);
+                    const cTar = controls.target;
+                    if (cPos && cTar) {
+                        const px = cPos[0] ?? cPos.x ?? 0;
+                        const py = cPos[1] ?? cPos.y ?? 0;
+                        const pz = cPos[2] ?? cPos.z ?? 0;
+                        const tx = cTar[0];
+                        const ty = cTar[1];
+                        const tz = cTar[2];
+                        if (camPosValSpan) camPosValSpan.textContent = `X:${px.toFixed(2)} Y:${py.toFixed(2)} Z:${pz.toFixed(2)}`;
+                        if (camTarValSpan) camTarValSpan.textContent = `X:${tx.toFixed(2)} Y:${ty.toFixed(2)} Z:${tz.toFixed(2)}`;
+                        const dx = px - tx;
+                        const dy = py - ty;
+                        const dz = pz - tz;
+                        const r = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                        
+                        const pitchDeg = Math.asin(dy / Math.max(r, 0.1)) * 180 / Math.PI;
+                        const yawDeg = Math.atan2(dx, dz) * 180 / Math.PI;
+                        
+                        // Calculate standard basis for roll angle
+                        const fx = tx - px;
+                        const fy = ty - py;
+                        const fz = tz - pz;
+                        const fLen = Math.sqrt(fx*fx + fy*fy + fz*fz) || 1;
+                        const fnx = fx / fLen;
+                        const fny = fy / fLen;
+                        const fnz = fz / fLen;
+                        
+                        let upVecX = 0, upVecY = 1, upVecZ = 0;
+                        if (Math.abs(fnx * upVecX + fny * upVecY + fnz * upVecZ) > 0.999) {
+                            upVecX = 1; upVecY = 0; upVecZ = 0;
+                        }
+                        const sRightX = fny * upVecZ - fnz * upVecY;
+                        const sRightY = fnz * upVecX - fnx * upVecZ;
+                        const sRightZ = fnx * upVecY - fny * upVecX;
+                        const sRightLen = Math.sqrt(sRightX*sRightX + sRightY*sRightY + sRightZ*sRightZ) || 1;
+                        const srnx = sRightX / sRightLen;
+                        const srny = sRightY / sRightLen;
+                        const srnz = sRightZ / sRightLen;
+                        
+                        const sunx = srny * fnz - srnz * fny;
+                        const suny = srnz * fnx - srnx * fnz;
+                        const sunz = srnx * fny - srny * fnx;
+                        
+                        const m = camera.transform.worldMatrix;
+                        const actualUpX = m[4];
+                        const actualUpY = m[5];
+                        const actualUpZ = m[6];
+                        
+                        const dotRight = actualUpX * srnx + actualUpY * srny + actualUpZ * srnz;
+                        const dotUp = actualUpX * sunx + actualUpY * suny + actualUpZ * sunz;
+                        const rollDeg = Math.atan2(dotRight, dotUp) * 180 / Math.PI;
+                        if (!isTransitioning) {
+                            if (pitchInput && document.activeElement !== pitchInput) {
+                                const basePitch = pitchDeg - (typeof pitchOffset !== 'undefined' ? pitchOffset : 0.0);
+                                pitchInput.value = basePitch.toFixed(1);
+                                pitchValSpan.textContent = basePitch.toFixed(1) + "°";
+                                targetPitch = basePitch;
+                            }
+                            if (yawInput && document.activeElement !== yawInput) {
+                                yawInput.value = yawDeg.toFixed(1);
+                                yawValSpan.textContent = yawDeg.toFixed(1) + "°";
+                                targetYaw = yawDeg;
+                            }
+                            if (rollInput && document.activeElement !== rollInput) {
+                                rollInput.value = rollDeg.toFixed(1);
+                                rollValSpan.textContent = rollDeg.toFixed(1) + "°";
+                                targetRoll = rollDeg;
+                            }
+                        }
+                        
+                        if (camPitchValOverlay) camPitchValOverlay.textContent = pitchDeg.toFixed(1) + "°";
+                        if (camYawValOverlay) camYawValOverlay.textContent = yawDeg.toFixed(1) + "°";
+                        if (camRollValOverlay) camRollValOverlay.textContent = rollDeg.toFixed(1) + "°";
+                    }
+                }
+                // Calculate scroll progress towards the last page (index 5)
+                const scrollTop = deck.scrollTop;
+                const scrollHeight = deck.scrollHeight - deck.clientHeight;
+                const scrollProgress = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
+                
+                // Dynamic Page/Preset transitions based on exact scroll percentages requested by user
+                if (typeof window.isAtEnd === 'undefined') window.isAtEnd = false;
+                if (scrollProgress >= 0.95) {
+                    window.isAtEnd = true;
+                } else if (scrollProgress < 0.90) {
+                    window.isAtEnd = false;
+                }
+                
+                let activeIdx = 0;
+                if (scrollProgress < 0.28) {
+                    activeIdx = scrollProgress < 0.14 ? 0 : 1;
+                } else if (scrollProgress < 0.70) {
+                    activeIdx = scrollProgress < 0.49 ? 2 : 3;
+                } else if (!window.isAtEnd) {
+                    activeIdx = 4;
+                } else {
+                    activeIdx = 5;
+                }
+                
+                if (activeIdx !== activePage) {
+                    if (activeIdx === 2 && activePage === 1) {
+                        hudAppendLog("[MORPH] Threshold 28% crossed: Scatter ➔ Fractal");
+                    } else if (activeIdx === 1 && activePage === 2) {
+                        hudAppendLog("[MORPH] Threshold 28% crossed: Fractal ➔ Scatter");
+                    } else if (activeIdx === 4 && activePage === 3) {
+                        hudAppendLog("[MORPH] Threshold 70% crossed: Fractal ➔ Cartwheel");
+                    } else if (activeIdx === 3 && activePage === 4) {
+                        hudAppendLog("[MORPH] Threshold 70% crossed: Cartwheel ➔ Fractal");
+                    } else if (activeIdx === 5 && activePage === 4) {
+                        hudAppendLog("[MORPH] Threshold 96% crossed: Zooming in shape");
+                    } else if (activeIdx === 4 && activePage === 5) {
+                        hudAppendLog("[MORPH] Threshold 96% crossed: Zooming out shape");
+                    }
+                    setActive(activeIdx);
+                }
+                
+                // Snapping target based on scroll threshold (Dark-Light theme switch at 97%)
+                const targetFade = window.isAtEnd ? 1.0 : 0.0;
+                if (targetFade === 1.0 && currentFade < 0.95) {
+                    hudAppendLog("[THEME] Threshold 96% crossed: Solarized ➔ Dark Snapping");
+                } else if (targetFade === 0.0 && currentFade > 0.05) {
+                    hudAppendLog("[THEME] Threshold 96% crossed: Solarized ➔ Light Snapping");
+                }
+                // Transition at exactly 0.8 second speed
+                const fadeDuration = 0.8;
+                const fadeStep = actualDt / fadeDuration;
+                if (currentFade < targetFade) {
+                    currentFade = Math.min(targetFade, currentFade + fadeStep);
+                } else if (currentFade > targetFade) {
+                    currentFade = Math.max(targetFade, currentFade - fadeStep);
+                }
+                const fadeProgress = currentFade;
+                
+                // 1. Interpolate WebGPU canvas filter to morph from light-mode invert to true colors
+                canvas.style.opacity = "1";
+                canvas.style.filter = `invert(${1.0 - fadeProgress})`;
+                
+                // 2. Keep particle settings stable
+                if (starPointCloud) {
+                    starPointCloud.opacity = 1.0;
+                    starPointCloud.basePointSize = currentBaseSize;
+                }
+                
+                // 3. Interpolate colors for the dark transition (Solarized base2 -> #121212)
+                const COLOR_BG_LIGHT = [253, 246, 227, 1.0];
+                const COLOR_BG_DARK = [18, 18, 18, 1.0];
+                
+                const COLOR_TEXT_LIGHT = [101, 123, 131, 1.0];
+                const COLOR_TEXT_DARK = [147, 161, 161, 1.0];
+                
+                const COLOR_BRIGHT_LIGHT = [7, 54, 66, 1.0];
+                const COLOR_BRIGHT_DARK = [253, 246, 227, 1.0];
+                
+                const COLOR_PANEL_LIGHT = [238, 232, 213, 0.88];
+                const COLOR_PANEL_DARK = [0, 43, 54, 0.88];
+                
+                const COLOR_BORDER_LIGHT = [203, 75, 22, 0.5];
+                const COLOR_BORDER_DARK = [42, 161, 152, 0.5];
+                
+                const COLOR_BASE3_LIGHT = [253, 246, 227, 1.0];
+                const COLOR_BASE3_DARK = [0, 43, 54, 1.0];
+                
+                const COLOR_BASE3_ALPHA_LIGHT = [253, 246, 227, 0.6];
+                const COLOR_BASE3_ALPHA_DARK = [0, 43, 54, 0.6];
+                
+                function lerp(start, end, amt) {
+                    return (1.0 - amt) * start + amt * end;
+                }
+                
+                function lerpColor(c1, c2, amt) {
+                    const r = Math.round(lerp(c1[0], c2[0], amt));
+                    const g = Math.round(lerp(c1[1], c2[1], amt));
+                    const b = Math.round(lerp(c1[2], c2[2], amt));
+                    const a = lerp(c1[3] !== undefined ? c1[3] : 1, c2[3] !== undefined ? c2[3] : 1, amt);
+                    return `rgba(${r}, ${g}, ${b}, ${a})`;
+                }
+                
+                const bg = lerpColor(COLOR_BG_LIGHT, COLOR_BG_DARK, fadeProgress);
+                const text = lerpColor(COLOR_TEXT_LIGHT, COLOR_TEXT_DARK, fadeProgress);
+                const bright = lerpColor(COLOR_BRIGHT_LIGHT, COLOR_BRIGHT_DARK, fadeProgress);
+                const panel = lerpColor(COLOR_PANEL_LIGHT, COLOR_PANEL_DARK, fadeProgress);
+                const border = lerpColor(COLOR_BORDER_LIGHT, COLOR_BORDER_DARK, fadeProgress);
+                const base3 = lerpColor(COLOR_BASE3_LIGHT, COLOR_BASE3_DARK, fadeProgress);
+                const base3Alpha = lerpColor(COLOR_BASE3_ALPHA_LIGHT, COLOR_BASE3_ALPHA_DARK, fadeProgress);
+                
+                const rootStyle = document.documentElement.style;
+                rootStyle.setProperty('--bg-color', bg);
+                rootStyle.setProperty('--text-color', text);
+                rootStyle.setProperty('--text-bright', bright);
+                rootStyle.setProperty('--accent-color', bright);
+                rootStyle.setProperty('--panel-bg', panel);
+                rootStyle.setProperty('--border-color', border);
+                rootStyle.setProperty('--base3', base3);
+                rootStyle.setProperty('--base3-alpha', base3Alpha);
+                rootStyle.setProperty('--base02', bright);
+                rootStyle.setProperty('--base01', text);
+                
+                // Simulation continues to run without freezing
+                accumulatedTime += actualDt * speedMultiplier;
+                realTime += actualDt;
+                
+                presetTransition = Math.min(1.0, presetTransition + actualDt * (1.0 / morphTimeSeconds));
+                if (presetTransition >= 1.0 && pendingPreset !== null && pendingPreset !== targetPreset) {
+                    previousPreset = targetPreset;
+                    targetPreset = pendingPreset;
+                    presetTransition = 0.0;
+                    presetTypeSelect.value = targetPreset.toString();
+                    pendingPreset = null;
+                }
+                
+                // Update Visual Debugger HUD metrics
+                if (hudScrollProg) hudScrollProg.textContent = (scrollProgress * 100).toFixed(1) + "%";
+                if (hudSimPreset) {
+                    const presetName = targetPreset === 0 ? "3D Grid (Scatter)" : targetPreset === 1 ? "Ring / Cartwheel" : "Fractal Terrain";
+                    hudSimPreset.textContent = presetName;
+                }
+                if (hudParticles) hudParticles.textContent = `${points / 1000}k @ ${speedMultiplier.toFixed(1)}x`;
+                if (hudCamPos && camera) {
+                    const cPos = camera.position || (camera.transform ? camera.transform.position : null);
+                    if (cPos) {
+                        const px = cPos[0] ?? cPos.x ?? 0;
+                        const py = cPos[1] ?? cPos.y ?? 0;
+                        const pz = cPos[2] ?? cPos.z ?? 0;
+                        hudCamPos.textContent = `X:${px.toFixed(1)} Y:${py.toFixed(1)} Z:${pz.toFixed(1)}`;
+                    }
+                }
+                if (hudMorphVal && hudMorphBar) {
+                    const pct = Math.round(presetTransition * 100);
+                    hudMorphVal.textContent = pct + "%";
+                    hudMorphBar.style.width = pct + "%";
+                }
+                if (hudFadeVal && hudFadeBar) {
+                    const pct = Math.round(fadeProgress * 100);
+                    hudFadeVal.textContent = pct + "%";
+                    hudFadeBar.style.width = pct + "%";
+                }
+                
+                if (bindGroup && inBuffer && outBuffer) {
+                    // Pass 3 performance optimization: Bypassing compute and uniform writes when preset shape is fully static and simulation speed is 0.0
+                    // Note: Fractal Terrain (preset 2.0) ripple waves animate continuously via absTime, so compute must NOT be bypassed when active.
+                    const isFractalActive = (targetPreset === 2.0 || previousPreset === 2.0 || pendingPreset === 2.0);
+                    const simNeedsCompute = (presetTransition < 1.0) || (speedMultiplier > 0.0) || isFractalActive;
+                    if (simNeedsCompute) {
+                        uniform.write(new Float32Array([
+                            accumulatedTime * 0.25, 
+                            points, 
+                            targetPreset, 
+                            previousPreset, 
+                            presetTransition,
+                            realTime,
+                            0.0, 
+                            0.0
+                        ]));
+                        wgpu.compute.dispatchBatch([{ pipeline: computePipeline, bindGroups: [bindGroup], workgroups: wgpu.compute.workgroups1D(points, 256) }]);
+                    }
+                    wgpu.render(scene, camera);
+                }
+            });
+
+            // Visual Debugger HUD Keyboard Toggle & Button listeners
+            let hudVisible = true;
+            function toggleHUD() {
+                hudVisible = !hudVisible;
+                if (hudVisible) {
+                    visualDebuggerHUD.style.opacity = "1";
+                    visualDebuggerHUD.style.pointerEvents = "auto";
+                    visualDebuggerHUD.style.transform = "translateY(0)";
+                    hudToggleButton.style.display = "none";
+                    hudAppendLog("[SYS] HUD visible");
+                } else {
+                    visualDebuggerHUD.style.opacity = "0";
+                    visualDebuggerHUD.style.pointerEvents = "none";
+                    visualDebuggerHUD.style.transform = "translateY(20px)";
+                    hudToggleButton.style.display = "block";
+                }
+            }
+            window.addEventListener("keydown", (e) => {
+                if (e.key === "d" || e.key === "D" || e.key === "~" || e.key === "`") {
+                    // Check if not in input fields
+                    if (document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") {
+                        e.preventDefault();
+                        toggleHUD();
+                    }
+                }
+            });
+            hudToggleButton.addEventListener("click", toggleHUD);
+        </script>
+    </body>
+</html>
+
